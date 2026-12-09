@@ -8,6 +8,8 @@ import { Badge } from "@/components/ui/badge";
 import { TaskItem, type Task } from "@/components/task-item";
 import { GuideSheet, useGuideResolver } from "@/components/guide-sheet";
 import type { Guide } from "@/lib/guides";
+import { usePerks } from "@/components/use-perks";
+import { Gift } from "lucide-react";
 import { api, post, put } from "@/lib/api";
 import { workplacePrograms } from "@/lib/engine/workplace";
 import { defaultProfile } from "@/lib/engine/profile";
@@ -21,6 +23,7 @@ export default function Home() {
   const [wp, setWp] = useState<any>(null);
   const [missing, setMissing] = useState<{ label: string; href: string }[]>([]);
   const guides = useGuideResolver();
+  const perks = usePerks();
   const [open, setOpen] = useState<Guide | null>(null);
   const gOf = (t: Task) => {
     const g = guides.forTask(t);
@@ -214,6 +217,29 @@ export default function Home() {
           )}
         </Card>
       </div>
+
+      {/* 위젯: 무료 혜택 */}
+      {perks && (
+        <Link href="/perks">
+          <Card>
+            <CardTitle>
+              <Gift size={16} /> 무료·생활 혜택
+              <span className="ml-auto text-xs font-normal">지금 {perks.filter((x) => x.s.status === "now" || x.s.status === "always").length}개</span>
+            </CardTitle>
+            <ul className="space-y-0.5 text-sm">
+              {perks
+                .filter((x) => x.s.status === "now")
+                .slice(0, 3)
+                .map((x) => (
+                  <li key={x.k.id} className="truncate">
+                    🎁 {x.k.title} <span className="text-xs text-muted-foreground">— {x.k.value}</span>
+                  </li>
+                ))}
+            </ul>
+            <div className="mt-1 text-xs text-primary">전체 보기 →</div>
+          </Card>
+        </Link>
+      )}
 
       {/* 위젯: 직장 제도 */}
       {wp && (

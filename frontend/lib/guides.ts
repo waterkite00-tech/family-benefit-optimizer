@@ -379,6 +379,7 @@ const TASK_MAP: [RegExp, string[]][] = [
   [/^birth_tax$/, ["year_end_tax"]],
   [/^(sj_home_visit)$/, ["sejong_home_visit"]],
   [/^(sj_breast_pump)$/, ["sejong_breast_pump"]],
+  [/^(perk_iron1|perk_iron2)$/, ["sejong_pregnancy_register"]],
 ];
 
 const usable = (g: Guide, region: string, parents: Parents) => !g.region_code || isWithin(region, g.region_code, parents);

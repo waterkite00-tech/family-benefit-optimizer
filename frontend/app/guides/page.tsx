@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 import { ChevronDown } from "lucide-react";
+import Link from "next/link";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { GuideView, useGuideResolver } from "@/components/guide-sheet";
@@ -21,6 +22,7 @@ export default function GuidesPage() {
   return (
     <div className="space-y-3">
       <h1 className="text-lg font-bold">신청 방법·준비 서류</h1>
+      <Link href="/perks" className="block rounded-xl border border-primary/30 bg-pink-50 p-3 text-sm text-primary">🎁 보건소 물품·무료 검사·교통 할인 등 무료 혜택 보기 →</Link>
       <p className="text-xs text-muted-foreground">현재 거주지 기준 안내입니다. 항목을 누르면 신청 경로, 순서, 서류 체크리스트가 열립니다. ‘공식 원문 확인’ 표시가 없는 항목은 기관에 한 번 더 확인하세요.</p>
       {GROUPS.map(([name, ids]) => {
         const gs = ids.map((id) => avail.get(id)).filter(Boolean) as NonNullable<ReturnType<typeof avail.get>>[];

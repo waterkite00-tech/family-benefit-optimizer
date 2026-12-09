@@ -4,6 +4,7 @@ import { addDays, daysBetween, pregnancyStart, todayKST } from "./engine/dates";
 import { buildChecklist } from "./engine/checklist";
 import { workplaceTasks } from "./engine/workplace";
 import { regionalGuideTasks } from "./guides";
+import { perkTasks } from "./perks";
 import { runOptimization } from "./engine/optimizer";
 import { annualIncome, birthDate, defaultProfile, householdSizeAfterBirth, today as todayOf } from "./engine/profile";
 import type { PolicyRule, Profile } from "./engine/types";
@@ -97,7 +98,7 @@ async function checklist() {
   const opt = await getJSON<any>(K.opt, null);
   const st = await getJSON<Record<string, { status: string; note: string | null }>>(K.tasks, {});
   const { parents } = await maps();
-  const tasks = [...buildChecklist(p, opt), ...workplaceTasks(p, opt), ...regionalGuideTasks(p.current_region_code, parents, birthDate(p), addDays)].sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : a.priority - b.priority));
+  const tasks = [...buildChecklist(p, opt), ...workplaceTasks(p, opt), ...regionalGuideTasks(p.current_region_code, parents, birthDate(p), addDays), ...perkTasks(p.current_region_code, parents, birthDate(p))].sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : a.priority - b.priority));
   return tasks.map((t) => ({ ...t, status: st[t.key]?.status || "todo", note: st[t.key]?.note || null }));
 }
 
