@@ -1,0 +1,13 @@
+.env
+backend/.venv
+backend/*.db
+**/__pycache__
+frontend/node_modules
+frontend/.next
+frontend/out
+frontend/ios/App/App.xcodeproj
+frontend/ios/App/build
+frontend/ios/App/Payload
+frontend/ios/App/App/public
+backend/tests_parity_py.py
+*.ipa

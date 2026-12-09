@@ -1,0 +1,17 @@
+{
+  "name": "Family Benefit Optimizer",
+  "short_name": "출산혜택",
+  "description": "임신·출산·육아 지원금 최적화 및 일자별 체크리스트",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#fbf8f5",
+  "theme_color": "#d1386c",
+  "lang": "ko",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ],
+  "shortcuts": [
+    { "name": "오늘 할 일", "url": "checklist/?view=today" },
+    { "name": "산모 상태 변경", "url": "status/" }
+  ]
+}

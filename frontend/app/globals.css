@@ -1,0 +1,22 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --background: 30 33% 98%;
+  --foreground: 222 30% 15%;
+  --card: 0 0% 100%;
+  --muted: 30 20% 94%;
+  --muted-foreground: 220 9% 42%;
+  --primary: 340 62% 52%;
+  --primary-foreground: 0 0% 100%;
+  --border: 30 15% 88%;
+}
+* { border-color: hsl(var(--border)); }
+body {
+  background: hsl(var(--background));
+  color: hsl(var(--foreground));
+  font-family: "Pretendard", "Apple SD Gothic Neo", "Noto Sans KR", system-ui, sans-serif;
+  -webkit-tap-highlight-color: transparent;
+}
+.safe-bottom { padding-bottom: calc(env(safe-area-inset-bottom) + 72px); }

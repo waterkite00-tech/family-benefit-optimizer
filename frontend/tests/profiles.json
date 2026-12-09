@@ -1,0 +1,20 @@
+[
+ {"name": "full", "profile": {"analysis_date": "2026-12-09", "current_residence_since": "2024-01-01", "mother_monthly_wage": 4000000, "father_monthly_wage": 4500000,
+   "mortgage_balance": 300000000, "mortgage_rate_pct": 4.2, "home_price": 600000000,
+   "candidate_regions": [
+     {"region_code": "4376000000", "relatives_free_housing": true, "moving_cost": 1500000, "max_stay_months": 18},
+     {"region_code": "4479000000", "relatives_free_housing": true, "moving_cost": 1500000, "allow_mother_only": true, "max_stay_months": 24},
+     {"region_code": "4373000000", "moving_cost": 1500000, "monthly_rent": 900000},
+     {"region_code": "3020000000", "moving_cost": 1500000, "monthly_rent": 900000, "earliest_move_date": "2027-03-01"},
+     {"region_code": "4113510300", "moving_cost": 2000000, "monthly_rent": 1500000},
+     {"region_code": "4415000000"}, {"region_code": "3171025600", "can_reside": false}]}},
+ {"name": "unknowns", "profile": {"analysis_date": "2026-12-09"}},
+ {"name": "discount_born", "profile": {"analysis_date": "2027-09-01", "current_residence_since": "2020-05-15", "actual_birth_date": "2027-08-14", "pregnancy_stage": "postpartum",
+   "multiples": 2, "birth_order": 2, "high_risk_pregnancy": true, "mother_conditions": ["임신성 당뇨"], "discount_rate_pct": 3.5,
+   "mother_monthly_wage": 2500000, "father_monthly_wage": 6100000, "mother_employer_size": "priority", "household_annual_income": 90000000,
+   "voucher_ratio": 0.9, "local_currency_ratio": 0.95, "mortgage_balance": 200000000, "mortgage_rate_pct": 2.5, "home_price": 950000000,
+   "leave": {"mother_min_months": 6, "mother_max_months": 12, "father_min_months": 3, "father_max_months": 6, "objective": "gov_benefit"},
+   "candidate_regions": [{"region_code": "3000000000"}, {"region_code": "4100000000", "max_stay_months": 6}, {"region_code": "3011000000", "allow_mother_only": true}]}},
+ {"name": "planning", "profile": {"analysis_date": "2026-12-09", "pregnancy_stage": "planning", "planned_conception_date": "2027-03-01", "current_residence_since": "2026-10-01",
+   "candidate_regions": [{"region_code": "4376000000", "relatives_free_housing": true}, {"region_code": "4300000000"}]}}
+]
