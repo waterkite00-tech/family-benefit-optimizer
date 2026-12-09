@@ -1,5 +1,5 @@
 "use client";
-import { Check, AlertTriangle } from "lucide-react";
+import { Check, AlertTriangle, FileText } from "lucide-react";
 import { cn, fmtDate } from "@/lib/utils";
 import { Badge } from "@/components/ui/badge";
 
@@ -18,7 +18,7 @@ export type Task = {
   links: string[];
 };
 
-export function TaskItem({ t, onToggle, today }: { t: Task; onToggle: (t: Task) => void; today: string }) {
+export function TaskItem({ t, onToggle, today, onGuide }: { t: Task; onToggle: (t: Task) => void; today: string; onGuide?: () => void }) {
   const done = t.status === "done";
   const overdue = !done && t.due && t.due < today;
   return (
@@ -42,7 +42,12 @@ export function TaskItem({ t, onToggle, today }: { t: Task; onToggle: (t: Task) 
           {t.priority === 1 && <Badge tone="amber">중요</Badge>}
           {t.source === "optimization" && <Badge tone="blue">최적화 연동</Badge>}
           {t.verify && <Badge tone="violet">공식 기준 확인</Badge>}
-          {t.links?.map((l) => (
+          {onGuide && (
+            <button onClick={onGuide} className="inline-flex items-center gap-0.5 rounded-full bg-primary px-2 py-0.5 text-[11px] font-medium text-white">
+              <FileText size={11} /> 신청 방법·서류
+            </button>
+          )}
+          {!onGuide && t.links?.map((l) => (
             <a key={l} href={l} target="_blank" rel="noreferrer" className="text-[11px] text-sky-700 underline">
               바로가기
             </a>

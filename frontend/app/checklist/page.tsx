@@ -2,6 +2,9 @@
 import { Suspense, useCallback, useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { TaskItem, type Task } from "@/components/task-item";
+import { GuideSheet, useGuideResolver } from "@/components/guide-sheet";
+import type { Guide } from "@/lib/guides";
+import Link from "next/link";
 import { api, put } from "@/lib/api";
 import { cn, fmtDate } from "@/lib/utils";
 
@@ -23,6 +26,8 @@ function Checklist() {
   const [view, setView] = useState(sp.get("view") || "upcoming");
   const [phase, setPhase] = useState("all");
   const [today, setToday] = useState("");
+  const guides = useGuideResolver();
+  const [open, setOpen] = useState<Guide | null>(null);
 
   const load = useCallback(async () => {
     const [list, prof] = await Promise.all([api<Task[]>("/checklist"), api("/profile")]);
@@ -63,6 +68,7 @@ function Checklist() {
     <div className="space-y-3">
       <h1 className="text-lg font-bold">일자별 체크리스트</h1>
       <p className="text-xs text-muted-foreground">산모 상태·출산 예정일·최적화 결과가 바뀌면 일정이 자동으로 다시 계산됩니다. 완료 표시는 유지됩니다.</p>
+      <Link href="/guides" className="block rounded-xl border border-primary/30 bg-pink-50 p-3 text-sm text-primary">📋 신청 방법·준비 서류 전체 보기 →</Link>
       <div className="flex gap-1 overflow-x-auto">
         {Object.entries(VIEWS).map(([k, v]) => (
           <button key={k} onClick={() => setView(k)} className={cn("rounded-full border px-3 py-1 text-xs", view === k ? "border-primary bg-primary text-white" : "bg-white")}>
@@ -77,6 +83,7 @@ function Checklist() {
           </button>
         ))}
       </div>
+      <GuideSheet g={open} onClose={() => setOpen(null)} />
       {groups.length === 0 && <p className="py-8 text-center text-sm text-muted-foreground">항목이 없습니다.</p>}
       {groups.map(([d, ts]) => {
         const dt = new Date(d + "T00:00:00");
@@ -87,7 +94,7 @@ function Checklist() {
             </div>
             <div className="space-y-2">
               {ts.map((t) => (
-                <TaskItem key={t.key} t={t} onToggle={toggle} today={today} />
+                <TaskItem key={t.key} t={t} onToggle={toggle} today={today} onGuide={guides.forTask(t) ? () => setOpen(guides.forTask(t)) : undefined} />
               ))}
             </div>
           </section>

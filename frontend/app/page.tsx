@@ -6,6 +6,8 @@ import { Card, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { TaskItem, type Task } from "@/components/task-item";
+import { GuideSheet, useGuideResolver } from "@/components/guide-sheet";
+import type { Guide } from "@/lib/guides";
 import { api, post, put } from "@/lib/api";
 import { workplacePrograms } from "@/lib/engine/workplace";
 import { defaultProfile } from "@/lib/engine/profile";
@@ -18,6 +20,12 @@ export default function Home() {
   const [st, setSt] = useState<any>(null);
   const [wp, setWp] = useState<any>(null);
   const [missing, setMissing] = useState<{ label: string; href: string }[]>([]);
+  const guides = useGuideResolver();
+  const [open, setOpen] = useState<Guide | null>(null);
+  const gOf = (t: Task) => {
+    const g = guides.forTask(t);
+    return g ? () => setOpen(g) : undefined;
+  };
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
 
@@ -141,14 +149,14 @@ export default function Home() {
               <AlertTriangle size={12} /> 기한 지남
             </div>
             {w.tasks.overdue.map((t: Task) => (
-              <TaskItem key={t.key} t={t} onToggle={toggle} today={w.today} />
+              <TaskItem key={t.key} t={t} onToggle={toggle} today={w.today} onGuide={gOf(t)} />
             ))}
           </div>
         )}
         <div className="space-y-2">
           {w.tasks.today.length === 0 && <p className="text-sm text-muted-foreground">오늘 할 일이 없습니다.</p>}
           {w.tasks.today.map((t: Task) => (
-            <TaskItem key={t.key} t={t} onToggle={toggle} today={w.today} />
+            <TaskItem key={t.key} t={t} onToggle={toggle} today={w.today} onGuide={gOf(t)} />
           ))}
         </div>
         {w.tasks.this_week.length > 0 && (
@@ -248,6 +256,10 @@ export default function Home() {
         )}
       </Card>
 
+      <GuideSheet g={open} onClose={() => setOpen(null)} />
+      <Link href="/guides" className="block">
+        <Card className="text-center text-sm text-primary">📋 신청 방법·준비 서류 한눈에 보기</Card>
+      </Link>
       <Link href="/feedback" className="block">
         <Card className="border-dashed text-center text-sm text-primary">써 보신 의견을 보내주세요 → 피드백 보내기</Card>
       </Link>
