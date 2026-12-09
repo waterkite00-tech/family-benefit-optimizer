@@ -131,7 +131,9 @@ export function perkTasks(region: string, parents: Parents, birth: D) {
   const t = (key: string, date: D, title: string, detail: string, due: D | null, phase = "pregnancy") => ({
     key, date, title, phase, category: "benefit", detail, due, priority: 2, verify: false, policy_id: null, source: "perk", links: [] as string[],
   });
-  const out = [];
+  const out = [
+    t("prep_docs", wk(5), "산모수첩·임신확인서 받고 신분증과 함께 챙기기", "엽산·철분제, 무료 산전검사, 주차표지, 성심당 우선입장 등에서 확인함. 임신확인서는 산부인과, 모자보건수첩은 보건소 등록 때 받음", wk(8)),
+  ];
   if (isWithin(region, SJ, parents)) {
     out.push(t("perk_prenatal_test", wk(5), "무료 산전검사(5종 혈액검사) 받기", "남부통합보건지소 평일 09:00~16:30", wk(12)));
     out.push(t("perk_iron1", wk(16), "철분제 1차(2갑) 받기", "남부통합보건지소 또는 정부24 맘편한 임신", null));
@@ -140,6 +142,16 @@ export function perkTasks(region: string, parents: Parents, birth: D) {
     out.push(t("perk_newborn_claim", addDays(birth, 7), "신생아 선천성대사이상·난청 검사비 신청", "출생일부터 1년 이내, e보건소·아이마중 앱", addDays(birth, 365), "birth"));
   }
   return out;
+}
+
+/** 들고 다니면 혜택을 받는 서류(혜택 카드의 준비물에서 자동 집계) */
+export const KIT = [
+  { id: "id", name: "신분증", how: "주소가 확인되는 신분증(세종 보건소는 운전면허증·복지카드 가능)", match: /신분증/ },
+  { id: "mombook", name: "산모수첩 또는 임신확인서", how: "임신확인서는 산부인과에서, 모자보건수첩은 보건소 임산부 등록 때 받음. 기관마다 원본·사본 인정 여부가 달라 원본 지참이 안전", match: /산모수첩|임신확인서|임신 확인 서류/ },
+];
+export function carryKit(items: { k: Perk; s: { status: PerkStatus } }[]) {
+  const usable = items.filter((x) => x.s.status !== "passed" && x.s.status !== "conditional");
+  return KIT.map((kit) => ({ ...kit, perks: usable.filter((x) => (x.k.docs || []).some((d) => kit.match.test(d))).map((x) => x.k) }));
 }
 
 export const daysLeft = (today: D, to?: D) => (to ? daysBetween(today, to) : null);

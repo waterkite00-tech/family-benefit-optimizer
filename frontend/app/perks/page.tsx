@@ -7,6 +7,7 @@ import { GuideSheet } from "@/components/guide-sheet";
 import { guideById, type Guide } from "@/lib/guides";
 import { PERK_STATUS_LABEL, perkStatus, type Perk, type PerkStatus } from "@/lib/perks";
 import { TONE, usePerks } from "@/components/use-perks";
+import { CarryKit } from "@/components/carry-kit";
 import { cn, fmtDate } from "@/lib/utils";
 
 export default function PerksPage() {
@@ -23,6 +24,7 @@ export default function PerksPage() {
       <p className="text-xs text-muted-foreground">
         보건소 물품, 무료 검사, 교통·주차 할인처럼 직접 받으러 가야 하는 혜택입니다. 지금 받을 수 있는 혜택 <b>{nowCount}개</b>. 임신 주수에 맞춰 상태가 바뀝니다.
       </p>
+      <CarryKit items={list} />
       <div className="flex gap-1 overflow-x-auto pb-1">
         {cats.map((c) => (
           <button key={c} onClick={() => setFilter(c)} className={cn("whitespace-nowrap rounded-full px-3 py-1 text-xs", filter === c ? "bg-foreground text-white" : "bg-muted")}>

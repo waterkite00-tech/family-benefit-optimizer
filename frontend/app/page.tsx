@@ -9,6 +9,7 @@ import { TaskItem, type Task } from "@/components/task-item";
 import { GuideSheet, useGuideResolver } from "@/components/guide-sheet";
 import type { Guide } from "@/lib/guides";
 import { usePerks } from "@/components/use-perks";
+import { CarryKit } from "@/components/carry-kit";
 import { Gift } from "lucide-react";
 import { api, post, put } from "@/lib/api";
 import { workplacePrograms } from "@/lib/engine/workplace";
@@ -101,6 +102,8 @@ export default function Home() {
           </ul>
         </Card>
       )}
+
+      {perks && ["pregnant", "planning"].includes(w.dday.stage) && <CarryKit items={perks} compact />}
 
       {/* 위젯 1·2: D-day / 산모 상태 */}
       <div className="grid grid-cols-2 gap-3">
