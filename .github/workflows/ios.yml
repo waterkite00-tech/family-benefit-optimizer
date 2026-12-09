@@ -44,6 +44,7 @@ jobs:
       - name: Xcode 프로젝트 생성
         run: |
           brew install xcodegen
+          mkdir -p ios/App/App/public   # 웹 번들 폴더(다음 단계 cap sync 가 채움)
           cd ios/App && DEVELOPMENT_TEAM="${{ secrets.DEVELOPMENT_TEAM }}" xcodegen generate
       - name: Capacitor 동기화
         run: npx cap sync ios
