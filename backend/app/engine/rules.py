@@ -60,6 +60,8 @@ class Residency(BaseModel):
     who: Literal["mother", "either", "both"] | None = None  # 주민등록 요구 대상(자녀는 모와 동일 세대로 가정)
     post_fulfillment_allowed: bool | None = None  # 출생 후 거주기간 사후 충족 허용
     post_fulfillment_deadline_months: int | None = None
+    # 사후충족 기간을 어디서부터 세는지: move_in(전입일부터 누적) | anchor(출생일 등 기준일부터, 예: 세종 '출생일 포함 3개월 이상')
+    post_fulfillment_from: Literal["move_in", "anchor"] = "move_in"
     application_deadline_months: int | None = None  # 출생 후 신청기한
     stop_on_move: bool | None = None  # 전출 시 잔여 지급 중단
     clawback_if_moved_within_months: int | None = None  # 출생 후 N개월 내 전출 시 환수

@@ -25,7 +25,7 @@ NATIONAL = [
     dict(title="첫만남이용권", category="birth_grant", stage="birth", dedupe_key="first_meeting_voucher",
          benefit=dict(kind="lump", value_type="voucher", amount_by_order={"1": 2_000_000, "2": 3_000_000, "3+": 3_000_000}, per_child=True),
          legal_basis="저출산·고령사회기본법, 사회보장급여법", source_url="https://www.bokjiro.go.kr/",
-         notes="첫째 200만원, 둘째 이상 300만원 — 사용기한 확인 필요"),
+         notes="첫째 200만원, 둘째 이상 300만원(국민행복카드 바우처, 사용기간 2년). 2027.7.1 이후 출생아 '아이맞이지원금' 개편 정부안 — 확정 시 갱신 필요"),
     dict(title="부모급여", category="parent_allowance", stage="infant", dedupe_key="parent_allowance",
          benefit=dict(kind="monthly", value_type="cash", per_child=True,
                       tiers=[dict(from_month=0, to_month=11, amount=1_000_000), dict(from_month=12, to_month=23, amount=500_000)]),
@@ -38,6 +38,11 @@ NATIONAL = [
          benefit=dict(kind="lump", value_type="service", amount=None),
          eligibility=dict(unverified_conditions=["소득 구간·출산 순위·태아 유형별 정부지원금 표"]),
          notes="정부지원금이 소득·서비스 유형별로 달라 표 확인 전에는 '판단불가'로 처리"),
+    dict(title="양육수당(가정양육, 24개월~취학 전)", category="parent_allowance", stage="child", dedupe_key="home_care_allowance",
+         benefit=dict(kind="monthly", value_type="cash", amount=100_000, start_month=24, end_month=85),
+         eligibility=dict(unverified_conditions=["어린이집·유치원·종일제 아이돌봄 미이용(가정양육) 여부"]),
+         source_url="https://www.sejong.go.kr/life/sub01_010111.do",
+         notes="어린이집 등을 이용하지 않는 가정양육 아동 월 10만원(농어촌·장애아동 별도). 이용 여부 입력 기능 전까지 판단불가"),
     dict(title="출산·입양 세액공제", category="tax", stage="birth", dedupe_key="birth_tax_credit",
          benefit=dict(kind="annual", value_type="tax_credit", amount_by_order={"1": 300_000, "2": 500_000, "3+": 700_000}, start_month=6, end_month=6),
          legal_basis="소득세법 제59조의2", notes="출생 연도 귀속 연말정산(다음 해 초) — 6개월 시점으로 근사"),
@@ -60,11 +65,6 @@ NATIONAL = [
 ]
 
 LOCAL = [
-    ("3611000000", dict(title="[테스트] 세종 출산축하금", category="birth_grant", stage="birth",
-        benefit=dict(kind="lump", value_type="local_currency", amount_by_order={"1": 1_000_000, "2": 2_000_000, "3+": 3_000_000}),
-        residency=_res(6, post=True, post_dl=12))),
-    ("3611000000", dict(title="[테스트] 세종 산후조리비", category="postpartum_care", stage="birth", exclusive_group="postpartum_care_3611",
-        benefit=dict(kind="lump", value_type="voucher", amount=500_000), residency=_res(0))),
     ("3000000000", dict(title="[테스트] 대전 양육기본수당", category="parent_allowance", stage="infant",
         benefit=dict(kind="monthly", value_type="cash", tiers=[dict(from_month=0, to_month=23, amount=300_000)]),
         residency=_res(0, who="either", anchor="application", app_dl=24))),
@@ -115,6 +115,27 @@ LOCAL = [
 ]
 
 
+# 공식 원문으로 검증한 지자체 정책(VERIFIED)
+VERIFIED_LOCAL = [
+    ("3611000000", "sejong-birth-grant-2026", dict(
+        title="세종 출생축하금", category="birth_grant", stage="birth", provider="세종특별자치시 인구여성가족과(044-300-3716)",
+        benefit=dict(kind="lump", value_type="local_currency", amount=1_200_000, per_child=True, payment_delay_months=1),
+        residency=dict(anchor="birth", min_months_before_anchor=3, who="either", post_fulfillment_allowed=True,
+                       post_fulfillment_from="anchor", post_fulfillment_deadline_months=6, application_deadline_months=6,
+                       stop_on_move=True, clawback_if_moved_within_months=0, evidence=[
+                           "신생아의 출생일을 기준으로 3개월 이전부터 시에 계속 주민등록을 두고 거주하는 부 또는 모",
+                           "신생아의 출생일을 포함하여 3개월 이상 계속 시에 주민등록을 두고 거주하는 부 또는 모",
+                           "출생 신고 후 6개월 이내 지급 신청",
+                           "금액 : 출생아당 1회 / 120만원 지역화폐(여민전)지급",
+                           "출생축하금 신청한 달의 익월 25일 지급",
+                           "[원문에 없음] 지급 전 전출 시 처리·환수 규정 → 지급 전 전출은 미지급으로 보수적 가정(문의 필요)"]),
+        source_url="https://www.sejong.go.kr/life/sub01_010110.do",
+        apply_method="정부24에서 '세종시 출산축하금' 별도 신청(행복출산 통합신청 체크만으로는 처리 안 됨) 또는 읍면동 방문. 온라인 출생신고 시 2~3일 후 신청",
+        legal_basis="세종특별자치시 출산 장려 관련 조례(원문 확인 권장)",
+        notes="공식 안내 페이지 확인일 2026-11-11. 출생순위 무관 1회. 세종시에 출생신고 필요")),
+]
+
+
 def policy_rows() -> list[dict]:
     import copy
 
@@ -122,6 +143,9 @@ def policy_rows() -> list[dict]:
     for i, p in enumerate(copy.deepcopy(NATIONAL)):
         rows.append(dict(source="seed", external_id=f"nat-{i}", data_status=p.pop("data_status", S), region_code=None,
                          provider="중앙정부", eligibility=p.pop("eligibility", {}), residency=p.pop("residency", {}), **p))
+    for code, ext, p in copy.deepcopy(VERIFIED_LOCAL):
+        rows.append(dict(source="seed", external_id=ext, data_status="VERIFIED", region_code=code,
+                         eligibility=p.pop("eligibility", {}), **p))
     for i, (code, p) in enumerate(copy.deepcopy(LOCAL)):
         rows.append(dict(source="seed", external_id=f"loc-{i}", data_status=T, region_code=code, provider="[테스트] 가상 지자체",
                          eligibility=p.pop("eligibility", {}), **p))

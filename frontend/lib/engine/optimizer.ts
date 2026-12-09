@@ -97,7 +97,9 @@ export function requirementFeasibility(pol: PolicyRule, ctx: EvalContext, cand: 
   if (r.stop_on_move && pol.benefit.tiers && pol.benefit.tiers.length) hold = Math.max(hold, Math.max(...pol.benefit.tiers.map((t) => t.to_month)) + 1);
   const holdDate = hold ? addMonths(ctx.birth, hold) : null;
   const anchorPt = r.anchor !== "pregnancy" ? ctx.birth : ctx.preg_confirm;
-  const mustUntil = maxD(...[anchorPt, addMonths(earliest, need), holdDate].filter((x): x is D => x != null));
+  const pts: (D | null)[] = [anchorPt, addMonths(earliest, need), holdDate];
+  if (r.post_fulfillment_from === "anchor" && addMonths(earliest, need) > anchorPt) pts.push(addMonths(anchorPt, need));
+  const mustUntil = maxD(...pts.filter((x): x is D => x != null));
   const minStay = monthsBetween(earliest, mustUntil);
   let status = "feasible";
   let reason: string | null = null;

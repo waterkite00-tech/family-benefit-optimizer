@@ -21,6 +21,7 @@ export function Onboarding() {
           <li>입력하신 임신·건강·소득·주거 정보는 <b>이 기기 안에만 저장</b>되며 개발자 서버로 전송되지 않습니다. 설정에서 언제든 전부 삭제할 수 있습니다.</li>
           <li>전입은 <b>실제 거주</b>를 전제로 합니다. 거주하지 않는 주소로의 전입(위장전입)은 법 위반이며 지원금 환수 대상입니다.</li>
           <li>의료적 판단은 반드시 담당 의료진과 상의하세요.</li>
+          <li>지금은 <b>베타 버전</b>입니다. 국가 정책과 세종시 정책만 검증되어 있으며, 써 보시고 홈 화면 아래 ‘피드백 보내기’로 의견을 주시면 반영합니다.</li>
         </ul>
         <label className="mt-4 flex items-center gap-2 text-sm">
           <input type="checkbox" checked={agree} onChange={(e) => setAgree(e.target.checked)} className="h-5 w-5" />

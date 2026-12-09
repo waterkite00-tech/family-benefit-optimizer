@@ -85,7 +85,7 @@ def test_unknown_rules_not_guessed():
 
 def test_unknown_residence_since():
     p = ProfileData(analysis_date=date(2026, 12, 9), current_residence_since=None)
-    pol = by_title("[테스트] 세종 출산축하금")
+    pol = by_title("세종 출생축하금")
     from app.engine.evaluate import UNKNOWN_START
     st = [Stay("3611000000", UNKNOWN_START, None)]
     assert evaluate_policy(pol, ctx(p), st, st).status == "unknown"
@@ -137,3 +137,22 @@ def test_checklist_reacts_to_status_and_optimization():
     p2 = p.model_copy(update={"due_date": date(2027, 8, 1), "high_risk_pregnancy": True})
     keys2 = {t.key: t for t in build_checklist(p2, None)}
     assert keys2["birth_register"].date == date(2027, 8, 1) and "preg_highrisk" in keys2
+
+
+def test_sejong_birth_grant_official_rules():
+    """세종 공식 안내 예시: 출생 3개월 전 전입 충족 / 출생일 전입 후 3개월 유지 충족 / 출생 후 전입 불충족."""
+    p = ProfileData(analysis_date=date(2026, 12, 9))
+    pol = by_title("세종 출생축하금")
+    before = [Stay("3611000000", date(2027, 5, 20), None)]  # 출생 3개월 전
+    r = evaluate_policy(pol, ctx(p), before, before)
+    assert r.status == "eligible" and r.total_amount == 1_200_000 and r.qualify_date == BIRTH
+    at_birth = [Stay("3611000000", BIRTH, None)]  # 출생일 전입 → 출생일부터 3개월 후 충족
+    r = evaluate_policy(pol, ctx(p), at_birth, at_birth)
+    assert r.status == "eligible" and r.qualify_date == date(2027, 11, 20)
+    late = [Stay("3011000000", date(2020, 1, 1), date(2027, 9, 1)), Stay("3611000000", date(2027, 9, 1), None)]  # 출생 후 전입
+    assert evaluate_policy(pol, ctx(p), late, late).status == "ineligible"
+    short = [Stay("3611000000", BIRTH, date(2027, 10, 1)), Stay("3011000000", date(2027, 10, 1), None)]  # 3개월 못 채우고 전출
+    assert evaluate_policy(pol, ctx(p), short, short).status == "ineligible"
+    dad_only = [Stay("3011000000", date(2020, 1, 1), None)]
+    mom = [Stay("3611000000", date(2020, 1, 1), None)]
+    assert evaluate_policy(pol, ctx(p), dad_only, mom).status == "eligible"  # 부 또는 모

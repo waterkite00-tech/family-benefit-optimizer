@@ -178,7 +178,7 @@ def _qualify_person(stays: list[Stay], scope: str, r: Residency, ctx: EvalContex
     if pre >= need:
         return anchor, end, f"{label} 전 거주 {pre}개월 ≥ 요건 {need}개월"
     if r.post_fulfillment_allowed:
-        q = add_months(start, need)
+        q = add_months(anchor if r.post_fulfillment_from == "anchor" else start, need)
         deadline = add_months(anchor, r.post_fulfillment_deadline_months or 0)
         if q > deadline:
             raise _Fail(f"{label} 전 거주 {pre}개월, 사후충족 기한({deadline}) 내 {need}개월 도달 불가")

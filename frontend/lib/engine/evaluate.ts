@@ -145,7 +145,7 @@ function qualifyPerson(stays: Stay[], scope: string, r: Residency, ctx: EvalCont
   const pre = monthsBetween(start, anchor);
   if (pre >= need) return [anchor, end, `${label} 전 거주 ${pre}개월 ≥ 요건 ${need}개월`];
   if (r.post_fulfillment_allowed) {
-    const q = addMonths(start, need);
+    const q = addMonths(r.post_fulfillment_from === "anchor" ? anchor : start, need);
     const deadline = addMonths(anchor, r.post_fulfillment_deadline_months || 0);
     if (q > deadline) throw new Fail(`${label} 전 거주 ${pre}개월, 사후충족 기한(${deadline}) 내 ${need}개월 도달 불가`);
     if (end != null && end < q) throw new Fail(`사후충족 완료일(${q}) 전에 전출`);

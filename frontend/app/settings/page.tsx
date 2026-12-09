@@ -285,6 +285,9 @@ export default function SettingsPage() {
           <Card>
             <CardTitle>개인정보</CardTitle>
             <p className="text-xs text-muted-foreground">입력한 모든 정보는 이 기기에만 저장되며 외부로 전송되지 않습니다.</p>
+            <Link href="/feedback" className="mt-2 block text-sm text-primary">
+              피드백 보내기 →
+            </Link>
             <Link href="/privacy" className="mt-2 block text-sm text-primary">
               개인정보 처리방침 →
             </Link>
@@ -354,6 +357,9 @@ export default function SettingsPage() {
         </ul>
         <Link href="/widget" className="mt-3 block text-sm text-primary">
           아이폰 홈 화면 위젯 설치 →
+        </Link>
+        <Link href="/feedback" className="mt-3 block text-sm text-primary">
+          피드백 보내기 →
         </Link>
         <Link href="/policies" className="mt-3 block text-sm text-primary">
           정책 목록·검토 →

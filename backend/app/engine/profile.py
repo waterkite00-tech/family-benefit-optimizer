@@ -96,9 +96,7 @@ class ProfileData(BaseModel):
     voucher_ratio: float = 1.0
     local_currency_ratio: float = 1.0
     interest_regions: list[str] = Field(default_factory=lambda: list(DEFAULT_INTEREST))
-    candidate_regions: list[CandidateRegion] = Field(
-        default_factory=lambda: [CandidateRegion(region_code=c) for c in DEFAULT_INTEREST if c != "3611000000"]
-    )
+    candidate_regions: list[CandidateRegion] = Field(default_factory=list)  # 사용자가 실제 전입 가능한 지역을 직접 추가
     leave: LeaveConstraints = Field(default_factory=LeaveConstraints)
     search_post_birth_moves: bool = True  # 출생 후 중간 전입도 탐색
     max_post_birth_move_months: int = 12

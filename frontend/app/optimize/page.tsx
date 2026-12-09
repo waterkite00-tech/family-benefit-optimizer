@@ -106,6 +106,11 @@ export default function OptimizePage() {
         <>
           {res.stale && <Badge tone="amber">프로필이 변경되었습니다 — 다시 실행하세요</Badge>}
           {res.locked && <PremiumCard onChange={run} />}
+          {res.scenario_count === 1 && !res.locked && (
+            <Card className="text-xs text-muted-foreground">
+              현재 거주지 기준으로 계산했습니다. 이사를 고려 중이라면 설정 → 후보 지역에 실제로 살 수 있는 지역을 추가하세요. 베타에서는 국가 정책과 세종시 정책만 검증되어 있어 다른 지역 지원금은 아직 계산에 포함되지 않습니다.
+            </Card>
+          )}
           <Card className="bg-gradient-to-br from-emerald-50 to-white">
             <CardTitle>추천 조합(거주 + 육아휴직)</CardTitle>
             <div className="text-2xl font-bold">{man(res.combined.total_net)}</div>

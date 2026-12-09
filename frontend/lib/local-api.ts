@@ -208,7 +208,7 @@ export async function localApi(path: string, init?: RequestInit): Promise<any> {
     const ds = await dataset();
     const counts: Record<string, number> = {};
     for (const k of Object.keys(DATA_STATUS_LABEL)) counts[k] = ds.policies.filter((p: any) => p.data_status === k).length;
-    return { keys: { data_go_kr: false, law_go_kr: false, claude: false }, mode: "device", dataset: { version: ds.version, generated_at: ds.generated_at, release: ds.release },
+    return { keys: { data_go_kr: false, law_go_kr: false, claude: false }, mode: "device", dataset: { version: ds.version, generated_at: ds.generated_at, release: ds.release, beta: !!ds.beta, coverage: ds.coverage },
       premium: await premium(), policy_counts: counts, status_labels: DATA_STATUS_LABEL, legal_documents: 0, regions: ds.regions.length, runs: [], scheduler: { enabled: false, hour: 0, timezone: "Asia/Seoul" } };
   }
   if (route === "/profile") {

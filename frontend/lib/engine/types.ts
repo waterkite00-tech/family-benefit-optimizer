@@ -37,6 +37,7 @@ export interface Residency {
   who: "mother" | "either" | "both" | null;
   post_fulfillment_allowed: boolean | null;
   post_fulfillment_deadline_months: number | null;
+  post_fulfillment_from?: "move_in" | "anchor";
   application_deadline_months: number | null;
   stop_on_move: boolean | null;
   clawback_if_moved_within_months: number | null;

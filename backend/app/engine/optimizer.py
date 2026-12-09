@@ -117,7 +117,10 @@ def requirement_feasibility(pol: PolicyRule, ctx: EvalContext, cand: CandidateRe
     hold_date = add_months(ctx.birth, hold) if hold else None
     # 가장 이른 전입일 기준으로 '전액 수령'에 필요한 최소 유지기간
     anchor_pt = ctx.birth if r.anchor != "pregnancy" else ctx.preg_confirm
-    must_until = max([d for d in (anchor_pt, add_months(earliest, need), hold_date) if d is not None])
+    pts = [anchor_pt, add_months(earliest, need), hold_date]
+    if r.post_fulfillment_from == "anchor" and add_months(earliest, need) > anchor_pt:
+        pts.append(add_months(anchor_pt, need))  # 기준일 전 요건 미달 → 기준일부터 need 개월 유지 필요
+    must_until = max([d for d in pts if d is not None])
     min_stay = months_between(earliest, must_until)
     status, reason = "feasible", None
     if latest < earliest:

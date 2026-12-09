@@ -17,6 +17,7 @@ export default function Home() {
   const [w, setW] = useState<W | null>(null);
   const [st, setSt] = useState<any>(null);
   const [wp, setWp] = useState<any>(null);
+  const [missing, setMissing] = useState<{ label: string; href: string }[]>([]);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
 
@@ -28,6 +29,14 @@ export default function Home() {
       const base = defaultProfile();
       const { computed, ...pp } = prof;
       setWp(workplacePrograms({ ...base, ...pp, work: { ...base.work, ...(pp.work || {}) } }, opt).summary);
+      const ms = await api("/mother-status");
+      const m: { label: string; href: string }[] = [];
+      if (!ms.history?.length) m.push({ label: "출산 예정일·임신 단계 확인", href: "/status" });
+      if (!pp.current_residence_since) m.push({ label: "현 거주지 전입일(거주요건 판정)", href: "/settings" });
+      if (pp.employment !== "none" && (pp.mother_monthly_wage == null || (pp.employment === "dual" && pp.father_monthly_wage == null)))
+        m.push({ label: "월 급여(소득기준·휴직급여 계산)", href: "/settings" });
+      if (pp.employment !== "none" && !pp.work?.mother_employment_start) m.push({ label: "입사일(직장 제도 자격 판정)", href: "/settings" });
+      setMissing(m);
       setErr(null);
     } catch (e: any) {
       setErr(e.message);
@@ -63,8 +72,24 @@ export default function Home() {
           <h1 className="text-lg font-bold">Family Benefit Optimizer</h1>
           <p className="text-xs text-muted-foreground">기준일 {fmtDate(w.today)}</p>
         </div>
-        {(st?.mode === "test_data_only" || (st?.mode === "device" && !st?.dataset?.release)) && <Badge tone="violet">테스트 데이터 모드</Badge>}
+        {st?.dataset?.beta ? <Badge tone="blue">베타 · {st.dataset.coverage}</Badge> : (st?.mode === "test_data_only" || (st?.mode === "device" && !st?.dataset?.release)) && <Badge tone="violet">테스트 데이터 모드</Badge>}
       </header>
+
+      {missing.length > 0 && (
+        <Card className="border-amber-300 bg-amber-50">
+          <CardTitle>시작 설정 — {missing.length}개 남음</CardTitle>
+          <p className="mb-2 text-xs text-muted-foreground">아래 정보가 없으면 해당 혜택은 추정하지 않고 ‘판단불가’로 표시됩니다.</p>
+          <ul className="space-y-1 text-sm">
+            {missing.map((x) => (
+              <li key={x.label}>
+                <Link href={x.href} className="text-primary">
+                  · {x.label} 입력 →
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </Card>
+      )}
 
       {/* 위젯 1·2: D-day / 산모 상태 */}
       <div className="grid grid-cols-2 gap-3">
@@ -223,6 +248,9 @@ export default function Home() {
         )}
       </Card>
 
+      <Link href="/feedback" className="block">
+        <Card className="border-dashed text-center text-sm text-primary">써 보신 의견을 보내주세요 → 피드백 보내기</Card>
+      </Link>
       <p className="px-1 text-[11px] leading-relaxed text-muted-foreground">
         표시 금액은 등록된 정책 규칙에 따른 추정치입니다. ‘테스트’·‘샘플’ 정책은 실제 금액이 아니며 공식 원문 확인이 필요합니다. 전입은 실제 거주를 전제로 합니다.
       </p>
