@@ -1,0 +1,28 @@
+import puppeteer from "puppeteer-core";
+const BASE = process.argv[2] || "https://waterkite00-tech.github.io/family-benefit-optimizer";
+const b = await puppeteer.launch({ executablePath: "C:/Program Files/Google/Chrome/Application/chrome.exe", headless: true });
+const pg = await b.newPage();
+const errors = [];
+pg.on("pageerror", (e) => errors.push(e.message));
+await pg.setViewport({ width: 500, height: 900 });
+await pg.goto(BASE + "/", { waitUntil: "networkidle0" });
+await pg.evaluate(() => { localStorage.clear(); localStorage.setItem("fbo.onboarded", "true"); localStorage.setItem("fbo.profile", JSON.stringify({ current_residence_since: "2024-01-01" })); });
+await pg.goto(BASE + "/policies/", { waitUntil: "networkidle0" });
+await new Promise((r) => setTimeout(r, 1500));
+const pol = await pg.evaluate(() => document.body.innerText);
+console.log("policies 아이맞이:", pol.includes("아이맞이지원금"), "아동기본수당:", pol.includes("아동기본수당"));
+await pg.goto(BASE + "/checklist/", { waitUntil: "networkidle0" });
+await new Promise((r) => setTimeout(r, 1500));
+const cl = await pg.evaluate(() => document.body.innerText);
+console.log("checklist:", (cl.match(/🔔[^\n]*\n[^\n]*/) || [""])[0]);
+await pg.goto(BASE + "/loan/", { waitUntil: "networkidle0" });
+await new Promise((r) => setTimeout(r, 1000));
+const inputs = await pg.$$("input");
+const vals = ["300000000", "3.8", "25", "0", "3.0"];
+for (let i = 0; i < 5; i++) { await inputs[i].click({ clickCount: 3 }); await inputs[i].type(vals[i]); }
+await new Promise((r) => setTimeout(r, 500));
+const ln = await pg.evaluate(() => document.body.innerText);
+console.log("loan:", (ln.match(/(✅ 갈아타면 이득|❌ 갈아탈 이득이 없음)[\s\S]{0,120}/) || [""])[0].replace(/\n/g, " | "));
+await pg.screenshot({ path: process.env.SHOT || "loan.png", fullPage: true });
+console.log("errors:", errors);
+await b.close();
