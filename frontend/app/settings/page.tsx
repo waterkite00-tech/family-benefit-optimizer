@@ -195,6 +195,9 @@ export default function SettingsPage() {
 
       <Card>
         <CardTitle>육아휴직 희망 범위</CardTitle>
+        <p className="mb-3 text-xs text-slate-500">
+          법정 한도는 엄마·아빠 똑같아요: 각 1년, 부모가 모두 3개월 이상 쓰면 각 1년 6개월(합산 최대 3년). 여기 값은 법정 한도가 아니라 계산할 때 살펴볼 희망 범위예요.
+        </p>
         <div className="grid grid-cols-2 gap-3">
           <NumField label="모 최소(개월)" value={p.leave.mother_min_months} onChange={(v) => setLeave("mother_min_months", v ?? 0)} />
           <NumField label="모 최대(개월)" value={p.leave.mother_max_months} onChange={(v) => setLeave("mother_max_months", v ?? 0)} />

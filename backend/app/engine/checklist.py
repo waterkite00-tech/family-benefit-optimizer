@@ -119,7 +119,7 @@ def build_checklist(p: ProfileData, opt: dict | None = None, today: date | None 
     add("birth_spouse_leave", birth, "배우자 출산휴가 사용(분할 사용 가능)", "birth", "work", "사용 기한·일수는 개정 기준 확인", due=birth + timedelta(days=120), verify=True)
     add("birth_tax", date(birth.year + 1, 1, 15), "연말정산: 출산·입양 세액공제, 의료비 공제 반영", "finance", "benefit", due=date(birth.year + 1, 2, 28), verify=True)
     if p.has_mortgage:
-        add("birth_mortgage", birth + timedelta(days=14), "신생아 특례 대출(대환) 상담", "finance", "benefit", "주택가액·소득·면적 요건 확인(주택도시기금)", due=add_months(birth, 24), verify=True, links=["https://nhuf.molit.go.kr/"])
+        add("birth_mortgage", birth + timedelta(days=14), "신생아 특례 대환으로 주담대 금리 낮추기 상담", "finance", "benefit", "원금이 아니라 이자를 줄이는 제도 — 지금 금리와 특례금리(연 1.8~4.5%) 비교 후 진행", due=add_months(birth, 24), verify=True, links=["https://nhuf.molit.go.kr/"])
 
     for m, name in VACCINES:
         add(f"vac_{m}_{name[:6]}", add_months(birth, m), f"예방접종: {name}", "infant", "health")

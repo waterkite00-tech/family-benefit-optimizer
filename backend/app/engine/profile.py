@@ -34,7 +34,7 @@ class LeaveConstraints(BaseModel):
     mother_min_months: int = 12  # 희망 최소 휴직 기간(사용자 조정)
     mother_max_months: int = 18
     father_min_months: int = 0
-    father_max_months: int = 6
+    father_max_months: int = 18  # 법정 한도는 부모 동일(1년, 부모 모두 3개월+ 시 1년6개월)
     objective: Literal["net_cash", "gov_benefit"] = "net_cash"
 
 

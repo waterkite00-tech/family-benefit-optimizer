@@ -43,7 +43,15 @@ export async function refreshDataset(): Promise<{ updated: boolean; version: str
 
 async function profile(): Promise<Profile> {
   const base = defaultProfile();
-  const p = await getJSON<Partial<Profile>>(K.profile, {});
+  const p = await getJSON<any>(K.profile, {});
+  // 마이그레이션: 예전 기본값 '부 최대 6개월'은 법정 한도가 아니라 잘못된 기본값이었음 → 18개월로 교정(1회)
+  if (!(await getJSON<boolean>("fbo.mig.father18", false))) {
+    if (p.leave && p.leave.father_max_months === 6) {
+      p.leave.father_max_months = 18;
+      await setJSON(K.profile, p);
+    }
+    await setJSON("fbo.mig.father18", true);
+  }
   return { ...base, ...p, leave: { ...base.leave, ...(p.leave || {}) }, work: { ...base.work, ...(p.work || {}) } } as Profile;
 }
 async function premium(): Promise<boolean> {

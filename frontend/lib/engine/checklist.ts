@@ -92,7 +92,7 @@ export function buildChecklist(p: Profile, opt: any | null, todayIn?: D): Task[]
   const by = +birth.slice(0, 4) + 1;
   add("birth_tax", mk(by, 1, 15), "연말정산: 출산·입양 세액공제, 의료비 공제 반영", "finance", "benefit", "", { due: mk(by, 2, 28), verify: true });
   if (p.has_mortgage)
-    add("birth_mortgage", addDays(birth, 14), "신생아 특례 대출(대환) 상담", "finance", "benefit", "주택가액·소득·면적 요건 확인(주택도시기금)", { due: addMonths(birth, 24), verify: true, links: ["https://nhuf.molit.go.kr/"] });
+    add("birth_mortgage", addDays(birth, 14), "신생아 특례 대환으로 주담대 금리 낮추기 상담", "finance", "benefit", "원금이 아니라 이자를 줄이는 제도 — 지금 금리와 특례금리(연 1.8~4.5%) 비교 후 진행", { due: addMonths(birth, 24), verify: true, links: ["https://nhuf.molit.go.kr/"] });
 
   for (const [m, name] of VACCINES) add(`vac_${m}_${name.slice(0, 6)}`, addMonths(birth, m), `예방접종: ${name}`, "infant", "health");
   for (const [a, b, name] of CHECKUPS) add(`checkup_${a}`, a === 0 ? addDays(addMonths(birth, a), 14) : addMonths(birth, a), `영유아 건강검진 ${name}`, "infant", "health", "", { due: addMonths(birth, b) });

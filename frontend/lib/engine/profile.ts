@@ -25,7 +25,7 @@ export function defaultProfile(): Profile {
     mortgage_rate_pct: null, own_home_rental_income_monthly: 0, analysis_date: null, horizon_child_age_years: 18,
     discount_rate_pct: 0, voucher_ratio: 1, local_currency_ratio: 1, interest_regions: [...DEFAULT_INTEREST],
     candidate_regions: [], // 사용자가 실제 전입 가능한 지역을 직접 추가
-    leave: { mother_min_months: 12, mother_max_months: 18, father_min_months: 0, father_max_months: 6, objective: "net_cash" },
+    leave: { mother_min_months: 12, mother_max_months: 18, father_min_months: 0, father_max_months: 18, objective: "net_cash" },
     search_post_birth_moves: true, max_post_birth_move_months: 12,
     work: defaultWork(),
   };
