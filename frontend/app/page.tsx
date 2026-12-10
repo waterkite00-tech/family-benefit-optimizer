@@ -10,8 +10,9 @@ import { GuideSheet, useGuideResolver } from "@/components/guide-sheet";
 import type { Guide } from "@/lib/guides";
 import { usePerks } from "@/components/use-perks";
 import { CarryKit } from "@/components/carry-kit";
+import { BackupNudge } from "@/components/backup-card";
 import { Gift } from "lucide-react";
-import { api, post, put } from "@/lib/api";
+import { DEVICE_MODE, api, post, put } from "@/lib/api";
 import { workplacePrograms } from "@/lib/engine/workplace";
 import { defaultProfile } from "@/lib/engine/profile";
 import { STAGE_LABEL, fmtDate, man } from "@/lib/utils";
@@ -104,6 +105,7 @@ export default function Home() {
       )}
 
       {perks && ["pregnant", "planning"].includes(w.dday.stage) && <CarryKit items={perks} compact />}
+      {DEVICE_MODE && <BackupNudge />}
 
       {/* 위젯 1·2: D-day / 산모 상태 */}
       <div className="grid grid-cols-2 gap-3">

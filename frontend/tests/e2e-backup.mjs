@@ -1,0 +1,44 @@
+// 백업 → 정보 변경 → 복원 시 원래 값으로 돌아오는지 확인
+import puppeteer from "puppeteer-core";
+import { mkdtempSync, readdirSync, readFileSync } from "fs";
+import { tmpdir } from "os";
+import { join } from "path";
+const BASE = process.env.E2E_BASE || "http://localhost:4100";
+const dl = mkdtempSync(join(tmpdir(), "fbo-dl-"));
+const b = await puppeteer.launch({ executablePath: "C:/Program Files/Google/Chrome/Application/chrome.exe", headless: true });
+const p = await b.newPage();
+await p.setViewport({ width: 430, height: 1300, isMobile: true });
+const errors = [];
+p.on("pageerror", (e) => errors.push(e.message));
+p.on("dialog", (d) => d.accept());
+const cdp = await p.createCDPSession();
+await cdp.send("Browser.setDownloadBehavior", { behavior: "allow", downloadPath: dl });
+await p.evaluateOnNewDocument(() => { Object.defineProperty(navigator, "canShare", { value: undefined }); });
+await p.goto(BASE + "/", { waitUntil: "networkidle0" });
+await p.evaluate(() => {
+  localStorage.clear();
+  localStorage.setItem("fbo.onboarded", "true");
+  localStorage.setItem("fbo.profile", JSON.stringify({ due_date: "2027-08-20", mother_monthly_wage: 3_100_000 }));
+  localStorage.setItem("fbo.docs", JSON.stringify({ x: { a: true } }));
+});
+await p.goto(BASE + "/", { waitUntil: "networkidle0" });
+const nudge = await p.evaluate(() => document.body.innerText.includes("백업해 두세요"));
+await p.goto(BASE + "/settings/", { waitUntil: "networkidle0" });
+await p.waitForFunction(() => document.body.innerText.includes("백업 파일 만들기"));
+await p.evaluate(() => [...document.querySelectorAll("button")].find((x) => x.textContent.includes("백업 파일 만들기")).click());
+for (let i = 0; i < 30 && !readdirSync(dl).some((f) => f.endsWith(".json")); i++) await new Promise((r) => setTimeout(r, 200));
+const file = readdirSync(dl).find((f) => f.endsWith(".json"));
+const backup = JSON.parse(readFileSync(join(dl, file), "utf8"));
+// 정보를 바꾼 뒤 복원
+await p.evaluate(() => localStorage.setItem("fbo.profile", JSON.stringify({ due_date: "2030-01-01" })));
+const input = await p.$('[data-testid="restore-input"]');
+await input.uploadFile(join(dl, file));
+await p.waitForNavigation({ waitUntil: "networkidle0", timeout: 10000 }).catch(() => {});
+const after = await p.evaluate(() => JSON.parse(localStorage.getItem("fbo.profile")));
+const docs = await p.evaluate(() => localStorage.getItem("fbo.docs"));
+const nudgeAfter = await (async () => { await p.goto(BASE + "/", { waitUntil: "networkidle0" }); return p.evaluate(() => document.body.innerText.includes("백업해 두세요")); })();
+console.log(JSON.stringify({ nudge_before: nudge, file, keys: Object.keys(backup.data), has_dataset: "fbo.dataset" in backup.data, restored_due: after.due_date, wage: after.mother_monthly_wage, docs_kept: !!docs, nudge_after: nudgeAfter, errors }, null, 1));
+const ok = nudge && !nudgeAfter && after.due_date === "2027-08-20" && after.mother_monthly_wage === 3_100_000 && !("fbo.dataset" in backup.data) && docs && errors.length === 0;
+console.log(ok ? "BACKUP E2E OK" : "BACKUP E2E FAIL");
+await b.close();
+process.exit(ok ? 0 : 1);

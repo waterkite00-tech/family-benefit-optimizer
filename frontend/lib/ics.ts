@@ -52,22 +52,25 @@ export function buildIcs(tasks: IcsTask[], appUrl: string): string {
 }
 
 export async function saveIcs(ics: string, filename = "fbo-deadlines.ics") {
-  const file = new File([ics], filename, { type: "text/calendar" });
+  await saveFile(new File([ics], filename, { type: "text/calendar" }), "지원금 마감 일정");
+}
+
+/** 파일 저장: 아이폰 홈화면 앱(standalone)은 다운로드가 막히는 경우가 있어 공유 시트 우선 */
+export async function saveFile(file: File, title: string, preferShare = false) {
   const nav = navigator as Navigator & { canShare?: (d: unknown) => boolean };
-  // 아이폰 홈화면 앱(standalone)에서는 다운로드가 막히는 경우가 있어 공유 시트를 우선 사용
   const standalone = typeof window !== "undefined" && (window.matchMedia?.("(display-mode: standalone)").matches || (navigator as any).standalone);
-  if (standalone && nav.canShare?.({ files: [file] })) {
+  if ((standalone || preferShare) && nav.canShare?.({ files: [file] })) {
     try {
-      await navigator.share({ files: [file], title: "지원금 마감 일정" });
+      await navigator.share({ files: [file], title });
       return;
-    } catch {
-      /* 취소 시 아래 방식으로 */
+    } catch (e: any) {
+      if (e?.name === "AbortError") return; // 사용자가 취소
     }
   }
   const url = URL.createObjectURL(file);
   const a = document.createElement("a");
   a.href = url;
-  a.download = filename;
+  a.download = file.name;
   document.body.appendChild(a);
   a.click();
   a.remove();

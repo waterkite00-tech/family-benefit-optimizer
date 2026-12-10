@@ -7,6 +7,7 @@ import { Badge } from "@/components/ui/badge";
 import { Field, Input, Select, Toggle } from "@/components/ui/input";
 import { DEVICE_MODE, api, post, put } from "@/lib/api";
 import { PremiumCard } from "@/components/premium";
+import { BackupCard } from "@/components/backup-card";
 import { fmtDate } from "@/lib/utils";
 import { withBase } from "@/lib/base";
 
@@ -285,6 +286,7 @@ export default function SettingsPage() {
               정책 목록 →
             </Link>
           </Card>
+          <BackupCard />
           <Card>
             <CardTitle>개인정보</CardTitle>
             <p className="text-xs text-muted-foreground">입력한 모든 정보는 이 기기에만 저장되며 외부로 전송되지 않습니다.</p>
