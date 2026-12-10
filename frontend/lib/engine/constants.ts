@@ -1,6 +1,6 @@
 // Python app/engine/constants.py 와 동일 [SAMPLE_UNVERIFIED — 고시·법령 확인 필요]
 export const MEDIAN_INCOME_2026: Record<number, number> = { 1: 2_564_238, 2: 4_199_292, 3: 5_359_036, 4: 6_494_738, 5: 7_556_719, 6: 8_555_952 };
-export const MATERNITY_MONTHLY_CAP = 2_100_000;
+export const MATERNITY_MONTHLY_CAP = 2_200_000; // 2026년 220만원
 export const LEAVE_FLOOR = 700_000;
 export const LEAVE_GENERAL: [number, number, number, number][] = [ // [from, to, rate, cap]
   [1, 3, 1.0, 2_500_000],

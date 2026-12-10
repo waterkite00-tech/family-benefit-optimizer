@@ -1,0 +1,12 @@
+import { refinance } from "../lib/loan";
+import { buildIcs } from "../lib/ics";
+const a = refinance({ balance: 300_000_000, currentRate: 3.8, remainingYears: 25, specialRate: 3.0, specialYears: 5, feePct: 0, postRate: null });
+console.log(a);
+if (!(a.monthlySave > 100_000 && a.monthlySave < 150_000)) throw new Error("monthly save out of range");
+const b = refinance({ balance: 500_000_000, currentRate: 3.8, remainingYears: 25, specialRate: 4.0, specialYears: 5, feePct: 1.2, postRate: 4.5 });
+console.log(b);
+if (b.specialSave >= 0 || b.part !== 400_000_000 || b.notRefinanced !== 100_000_000) throw new Error("expected loss / cap");
+const ics = buildIcs([{ key: "birth_grant;x", title: "세종 출생축하금, 신청", date: "2027-08-20", due: "2028-02-20", detail: "a\nb" }], "https://x/guides");
+console.log(ics);
+if (!ics.includes("DTSTART;VALUE=DATE:20280220") || !ics.includes("\,") || ics.split("BEGIN:VALARM").length !== 4) throw new Error("ics");
+console.log("loan/ics tests OK");

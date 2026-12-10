@@ -3,6 +3,7 @@ import { Suspense, useCallback, useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { TaskItem, type Task } from "@/components/task-item";
 import { GuideSheet, useGuideResolver } from "@/components/guide-sheet";
+import { CalendarExport } from "@/components/calendar-export";
 import type { Guide } from "@/lib/guides";
 import Link from "next/link";
 import { api, put } from "@/lib/api";
@@ -68,6 +69,7 @@ function Checklist() {
     <div className="space-y-3">
       <h1 className="text-lg font-bold">일자별 체크리스트</h1>
       <p className="text-xs text-muted-foreground">산모 상태·출산 예정일·최적화 결과가 바뀌면 일정이 자동으로 다시 계산됩니다. 완료 표시는 유지됩니다.</p>
+      {today && <CalendarExport tasks={items} today={today} />}
       <Link href="/guides" className="block rounded-xl border border-primary/30 bg-pink-50 p-3 text-sm text-primary">📋 신청 방법·준비 서류 전체 보기 →</Link>
       <div className="flex gap-1 overflow-x-auto">
         {Object.entries(VIEWS).map(([k, v]) => (

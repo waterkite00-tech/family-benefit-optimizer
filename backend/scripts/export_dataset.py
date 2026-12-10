@@ -8,10 +8,16 @@
 
 import hashlib
 import json
+import os
 import sys
-from datetime import datetime, timezone
+import tempfile
 from pathlib import Path
 
+# 항상 시드 원본(policies.py)에서 새로 만든 임시 DB로 내보낸다(로컬 DB에 남은 예전 정책이 섞이지 않도록)
+if "--use-db" not in sys.argv:
+    _tmp = Path(tempfile.mkdtemp()) / "export.db"
+    os.environ["DATABASE_URL"] = f"sqlite:///{_tmp.as_posix()}"
+from datetime import datetime, timezone
 from sqlalchemy import select
 
 from app.db import Base, SessionLocal, engine

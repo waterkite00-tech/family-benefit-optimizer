@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 import { useEffect, useState } from "react";
 import { BadgeCheck, ExternalLink, FileText, MapPin, Phone, X } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
@@ -54,6 +55,11 @@ export function GuideView({ g }: { g: Guide }) {
           <Badge>확인일 {fmtDate(g.checked)}</Badge>
         </div>
         <p className="mt-2">{g.summary}</p>
+        {g.id === "newborn_mortgage" && (
+          <Link href="/loan" className="mt-2 block rounded-lg bg-emerald-600 py-2 text-center font-semibold text-white">
+            갈아타면 얼마 이득인지 계산하기 →
+          </Link>
+        )}
       </div>
       <div className="rounded-xl bg-amber-50 p-3">
         <div className="text-xs font-semibold text-amber-800">기한</div>
